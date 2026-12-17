@@ -1,0 +1,567 @@
+/* ===================================
+   layout.css - 布局、Grid、响应式、导航
+   =================================== */
+
+/* 固定顶部展示区 */
+.top-box{position:fixed;top:0;left:0;right:0;background:var(--app-bg, var(--bg));background-attachment:fixed;z-index:99;padding:calc(10px + var(--safe-top)) 16px 10px;overflow:hidden}
+.top-card{background:var(--card);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow);height:var(--top-card-height)}
+.top-title{font-size:13px;color:var(--sub-text);display:flex;justify-content:space-between;margin-bottom:8px}
+.top-nums{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:160px;overflow-y:auto;overflow-x:hidden;padding-right:4px}
+.top-nums::-webkit-scrollbar{width:4px}
+.top-nums::-webkit-scrollbar-thumb{background:var(--sub-text);border-radius:2px;opacity:0.3}
+/* 顶部球号放大 */
+.top-nums .num-ball{width:32px;height:32px;font-size:14px;line-height:1}
+.top-nums .tag-zodiac{font-size:10px}
+
+/* 主体内容区 */
+.body-box{margin-top:calc(var(--top-offset) + var(--safe-top));padding:0 16px;padding-bottom:calc(80px + var(--safe-bottom))}
+
+/* 分析面板 */
+.analysis-tab-panel{display:none}
+.analysis-tab-panel.active{display:block}
+
+/* 筛选栏 */
+.analysis-filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.analysis-filter-select,.analysis-filter-input,.analysis-filter-btn{
+  border:1px solid var(--border);border-radius:12px;padding:10px 8px;font-size:13px;
+  background:var(--card);color:var(--text);transition:border var(--anim-fast);
+}
+/* v2.7.2 WCAG 2.4.7：移除 outline:none，焦点轮廓交由全局 :focus-visible 统一提供 */
+.analysis-filter-select:focus,.analysis-filter-input:focus{border-color:var(--fg-ios-blue)}
+.analysis-filter-select{flex:1;min-width:70px}
+.analysis-filter-input{flex:0.8;min-width:60px}
+.analysis-filter-btn{background:var(--primary-bg);color:#fff;border:none;cursor:pointer;font-weight:600;flex-shrink:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.analysis-filter-btn:active{opacity:0.7}
+
+/* 分析标签栏 */
+.analysis-tab-bar{display:flex;gap:clamp(6px,1.5vw,10px);margin-bottom:clamp(10px,2vw,16px)}
+.analysis-tab-btn{
+  flex:1;padding:clamp(8px,1.5vw,12px) clamp(4px,1vw,8px);border-radius:14px;border:none;
+  font-size:clamp(12px,2.5vw,15px);font-weight:600;background:var(--bg-secondary);color:var(--sub-text);
+  cursor:pointer;transition:all var(--anim-fast);touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+.analysis-tab-btn.active{background:var(--danger);color:#fff}
+.analysis-tab-btn[data-analysis-tab="analysis"].active{background:var(--primary-bg);color:#fff}
+.analysis-tab-btn[data-analysis-tab="zodiac"].active{background:var(--green-btn-bg);color:#fff}
+
+/* 资料页标签栏 */
+.zodiac-tab-bar{display:flex;gap:clamp(6px,1.5vw,10px);margin-bottom:clamp(10px,2vw,16px)}
+.zodiac-tab-btn{
+  flex:1;padding:clamp(8px,1.5vw,12px) clamp(4px,1vw,8px);border-radius:14px;border:none;
+  font-size:clamp(12px,2.5vw,15px);font-weight:600;background:var(--bg-secondary);color:var(--sub-text);
+  cursor:pointer;transition:all var(--anim-fast);touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+.zodiac-tab-btn.active{background:var(--primary-bg);color:#fff}
+.zodiac-tab-btn[data-zodiac-tab="giong"].active{background:#AF52DE;color:#fff}
+.zodiac-tab-panel{display:none}
+.zodiac-tab-panel.active{display:block}
+.zodiac-tab-btn[data-zodiac-tab="db"].active{background:#007AFF;color:#fff}
+
+/* 我的页面iframe面板 - 移动端适配 */
+#settingsPage .zodiac-tab-panel{
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  width:100vw;height:100vh;
+  overflow:hidden;
+  z-index:100;
+  background:var(--app-bg, var(--bg));
+}
+#settingsPage .zodiac-tab-panel iframe{
+  width:100%;height:100%;
+  border:none;display:block;
+  overflow-x:hidden;
+  overscroll-behavior:none;
+}
+#settingsPage .zodiac-tab-panel .empty-tip{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:100%;
+  text-align:center;
+}
+
+/* 频率Swiper容器
+   v2.0.9 修复手机端滑动卡顿：去掉 touch-action 中的 pan-y
+   原 pan-x pan-y 会让 swiper 拦截所有方向的手势，导致用户垂直滚动外层 .page-scroll 时被拦截
+   改 pan-x pinch-zoom 后：垂直滚动穿透到外层，水平滚动由 swiper 内部 touchmove 处理
+   （swiper 内部的 touchmove 仍会判断 dx > dy 时 preventDefault 防止外层响应） */
+.zodiac-prediction-swiper{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;touch-action:pan-y}
+.freq-swiper-container{
+  position:relative;overflow:hidden;width:100%;flex:1;min-height:0;background:var(--card);
+  box-shadow:0 1px 3px rgba(0,0,0,0.04);border:1px solid var(--border);display:flex;
+  flex-direction:column;touch-action:pan-x pinch-zoom;overscroll-behavior-x:contain;
+}
+.freq-swiper-wrapper{
+  display:flex;flex:1;min-height:0;
+  touch-action:pan-x pinch-zoom;overscroll-behavior-x:contain;
+  user-select:none;-webkit-user-select:none;
+  backface-visibility:hidden;
+}
+.freq-swiper-wrapper .freq-card{
+  min-width:100%;flex-shrink:0;margin-bottom:0;box-shadow:none;border:none;border-radius:0;
+  height:100%;flex:1;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;opacity:1;
+}
+.zodiac-pred-card{height:100%;min-height:200px;display:flex;flex-direction:column}
+.zodiac-pred-grid{
+  width:100%;display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(8px,1.5vw,12px);align-content:center;position:relative;
+}
+.freq-swiper-dots{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 0 8px;background:var(--card);flex-shrink:0}
+.freq-swiper-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all 0.3s ease;cursor:pointer}
+.freq-swiper-dot.active{width:24px;border-radius:4px;background:var(--primary-bg)}
+
+/* 区域Swiper容器（v2.0.9 同样去掉 pan-y 让垂直滚动穿透外层） */
+.zone-swiper-container{
+  position:relative;overflow:hidden;margin:0 calc(-1 * clamp(12px,3vw,20px));padding-bottom:8px;
+  touch-action:pan-x pinch-zoom;overscroll-behavior-x:contain;
+}
+.zone-swiper-wrapper{
+  display:flex;
+  touch-action:pan-x pinch-zoom;overscroll-behavior-x:contain;
+  user-select:none;-webkit-user-select:none;backface-visibility:hidden;
+}
+.zone-swiper-wrapper .freq-section{
+  min-width:100%;flex-shrink:0;padding:0 clamp(12px,3vw,20px);box-sizing:border-box;opacity:1;
+}
+.zone-swiper-dots{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 0 8px}
+.zone-swiper-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all 0.3s ease;cursor:pointer}
+.zone-swiper-dot.active{width:24px;border-radius:4px;background:var(--primary-bg)}
+
+/* 预测网格特殊布局 */
+#zodiacPredictionGrid{display:flex;flex-direction:column;width:100%;height:auto;min-height:auto}
+#zodiacPredictionGrid .zodiac-static-grid{
+  flex:1;display:grid;grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(2,1fr);gap:clamp(8px,1.5vw,12px);width:100%;
+}
+#zodiacPredictionGrid .freq-panels-container{padding-bottom:8px}
+.zodiac-pred-tabs{padding-bottom:0}
+#zodiacPredictPanel .card:first-child .card-body{padding:12px 20px 8px}
+#giongRecommendPanel .giong-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+#giongRecommendPanel .giong-header-row .db-copy-btn{position:static}
+.zp-header-row{display:flex;justify-content:flex-end;align-items:center;margin-bottom:6px}
+.zp-header-row .db-copy-btn{position:static}
+#giongRecommendPanel .zodiac-static-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.2vw,10px);width:100%;position:relative}
+
+/* 分析区块标题 */
+.analysis-section-title{display:flex;align-items:center;justify-content:space-between;font-size:clamp(16px,3.5vw,20px);font-weight:700;color:var(--text);margin-bottom:clamp(10px,2vw,16px);padding:0 clamp(4px,1vw,8px)}
+.analysis-desc{font-size:clamp(10px,2vw,12px);color:var(--sub-text);margin-bottom:clamp(10px,2vw,16px)}
+.analysis-conclusion{background:var(--bg-secondary);border-radius:14px;padding:clamp(10px,2vw,16px);margin-top:clamp(10px,2vw,16px)}
+.analysis-conclusion-title{font-size:clamp(12px,2.5vw,15px);font-weight:700;color:var(--text);margin-bottom:clamp(6px,1.5vw,10px)}
+.analysis-item{font-size:clamp(11px,2vw,13px);color:var(--text);padding:clamp(3px,0.6vw,5px) 0}
+
+/* 切换按钮 */
+.toggle-btn{
+  font-size:12px;font-weight:600;color:var(--fg-ios-blue);background:rgba(0,122,255,0.1);
+  padding:4px 10px;border-radius:10px;cursor:pointer;border:none;transition:background var(--anim-fast);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+.toggle-btn:active{opacity:0.7}
+
+/* ========== 响应式断点 ========== */
+
+/* 排除网格响应式 */
+@media (max-width: 375px) {
+  .exclude-grid{grid-template-columns:repeat(6,1fr);gap:6px}
+}
+@media (max-width: 360px) {
+  .exclude-grid{grid-template-columns:repeat(6,1fr);gap:5px}
+  .num-tags{grid-template-columns:repeat(6,1fr);gap:5px}
+  .num-tags .tag{font-size:13px}
+}
+@media (max-width: 320px) {
+  .exclude-grid{grid-template-columns:repeat(6,1fr);gap:4px}
+  .num-tags{grid-template-columns:repeat(5,1fr);gap:4px}
+  .num-tags .tag{font-size:12px;border-radius:8px}
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .exclude-grid{grid-template-columns:repeat(10,1fr);gap:5px;margin:4px 0}
+  .exclude-tag{font-size:11px}
+  .num-tags{grid-template-columns:repeat(10,1fr);gap:5px;margin:4px 0}
+  .num-tags .tag{font-size:12px}
+}
+@media (orientation:landscape) and (max-height:400px) {
+  .exclude-grid{grid-template-columns:repeat(12,1fr);gap:3px}
+  .exclude-tag{font-size:9px;border-radius:8px}
+  .num-tags{grid-template-columns:repeat(12,1fr);gap:3px}
+  .num-tags .tag{font-size:10px;border-radius:8px}
+}
+
+/* 横屏适配 */
+@media (orientation: landscape) {
+  .quick-nav{bottom:calc(90px + var(--safe-bottom))}
+  .back-top-btn{bottom:calc(90px + var(--safe-bottom))}
+  :root{--top-card-height:180px;--top-offset:210px}
+}
+
+/* 横屏号码/排除网格自适应（修复 49 个号码在 10/12 列下最后一行不对称）
+   手机横屏用 7 列（49=7×7 完美方阵），大屏用 auto-fit 自适应
+   - 手机横屏(高度<500px): 7 列无不对称，节省垂直空间
+   - 大屏(高度≥500px): auto-fit 自适应列数，充分利用横向空间 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .num-tags{grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0}
+  .num-tags .tag{font-size:clamp(10px,1.3vw,12px);border-radius:8px}
+  .exclude-grid{grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0}
+  .exclude-tag{font-size:clamp(10px,1.3vw,12px)}
+}
+@media (orientation: landscape) and (min-height: 501px) {
+  .num-tags{grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:6px}
+  .exclude-grid{grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:6px}
+  .num-tags .tag{font-size:clamp(11px,1.4vw,14px)}
+  .exclude-tag{font-size:clamp(11px,1.4vw,14px)}
+}
+
+/* 终极算法 grid 修复（修复 3 个项目中 1 跨 2 列时的 8 个空格漏洞）
+   旧版: 6 列 + 1 跨 2 + 2 普通 = 8 个空格
+   新版: 4 列 + 1 跨 2 + 2 普通 = 完美 1 行 4 格
+   .db-number-grid 用 auto-fit 让 3 个备选码自适应为 3 列
+   （覆盖 card.css 的 6 列/4 列默认值，因 layout.css 加载顺序在 card.css 之后） */
+.db-miss-grid{grid-template-columns:repeat(4,1fr)}
+.db-number-grid{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+
+/* 小屏全局优化 */
+@media (max-width: 375px) {
+  :root{--top-card-height:190px;--top-offset:220px}
+  body{padding-bottom:calc(70px + var(--safe-bottom))}
+  .analysis-item{min-width:clamp(50px,15vw,60px);padding:clamp(6px,2vw,10px) clamp(4px,1.5vw,8px)}
+  .btn-mini{padding:4px 8px;font-size:11px}
+  .tag{padding:5px 10px;font-size:12px;min-height:28px}
+  .card-body{padding:10px 16px 16px}
+  .card-header{padding:14px 16px}
+}
+
+@media (max-width: 320px) {
+  :root{--top-card-height:170px;--top-offset:200px}
+  .analysis-item{min-width:46px;padding:5px 4px}
+  .analysis-item .label{font-size:8px}
+  .analysis-item .value{font-size:12px}
+}
+
+/* 430px 断点：大屏手机 */
+@media (max-width: 430px) {
+  .quick-nav{left:12px;right:12px;max-width:calc(100% - 24px)}
+  .nav-tab{padding:8px 13px;font-size:12px}
+}
+
+/* 375px 断点：经典小屏 */
+@media (max-width: 375px) {
+  .quick-nav{left:10px;right:10px;max-width:calc(100% - 20px);border-radius:20px}
+  .nav-tab{padding:7px 11px;font-size:11px}
+  .db-card-item{padding:clamp(10px,2.2vw,14px) clamp(4px,1vw,10px);border-radius:clamp(14px,3.5vw,20px)}
+  .db-card-item .db-card-emoji{font-size:clamp(22px,5vw,30px)}
+  .db-card-item .db-card-name{font-size:clamp(13px,2.8vw,16px)}
+  .db-card-item .db-rank-badge{width:clamp(16px,3vw,20px);height:clamp(16px,3vw,20px);font-size:clamp(9px,1.6vw,11px)}
+  .db-miss-grid{grid-template-columns:repeat(4,1fr);gap:4px}
+}
+
+/* 360px 断点：超小屏 */
+@media (max-width: 360px) {
+  .quick-nav{left:8px;right:8px;max-width:calc(100% - 16px)}
+  .nav-tab{padding:6px 10px;font-size:11px}
+}
+
+/* 320px 断点：极小屏 */
+@media (max-width: 320px) {
+  .quick-nav{left:6px;right:6px;max-width:calc(100% - 12px);border-radius:16px}
+  .nav-tabs{padding:6px;gap:4px}
+  .nav-tab{padding:5px 9px;font-size:10px;border-radius:12px}
+  .db-number-grid{gap:8px}
+  .db-miss-grid{grid-template-columns:repeat(3,1fr);gap:3px}
+}
+
+/* 顶部展示区小屏优化 */
+@media (max-width: 375px) {
+  .top-box{padding:calc(8px + var(--safe-top)) 12px 8px}
+  .top-card{padding:12px}
+  .top-nums{gap:4px;max-height:140px}
+  .num-ball{width:calc(var(--ball-size) - 2px);height:calc(var(--ball-size) - 2px);font-size:12px}
+  .top-nums .num-ball{width:30px;height:30px;font-size:13px}
+  .top-nums .tag-zodiac{font-size:9px}
+  .tag-zodiac{font-size:8px}
+}
+@media (max-width: 320px) {
+  .top-card{padding:10px}
+  .top-nums{gap:3px;max-height:120px}
+}
+
+/* 响应式网格适配 */
+@media (max-width: 480px) {
+  .zodiac-static-grid{grid-template-columns:repeat(2,1fr)}
+  #zodiacPredictionGrid .zodiac-static-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
+  .zodiac-static-card{padding:clamp(12px,2.5vw,18px) clamp(4px,1.2vw,10px)}
+}
+
+@media (min-width: 768px) {
+  .db-number-grid{grid-template-columns:repeat(auto-fit, minmax(70px, 1fr))}
+  .zodiac-pred-grid{grid-template-columns:repeat(6,1fr)}
+}
+
+@media (min-width: 1024px) {
+  .zodiac-pred-grid{grid-template-columns:repeat(6,1fr)}
+}
+
+/* ===============================================
+   v2.0.9 布局优化补丁（仅追加，不修改任何原有规则）
+   =============================================== */
+
+/* ========== 顶部固定栏优化 ========== */
+.top-box{
+  position:fixed;top:0;left:0;right:0;
+  background:var(--app-bg, var(--bg));
+  background-attachment:fixed;
+  z-index:99;
+  /* v2.0.9：顶部栏增强阴影 */
+  box-shadow:0 1px 0 var(--border);
+  padding:calc(12px + var(--safe-top)) 16px 12px;
+  overflow:hidden;
+  /* v2.0.9：色彩过渡 */
+  transition:background-color var(--anim-normal) var(--ease-out);
+}
+.top-card{
+  background:var(--card);
+  border-radius:var(--radius-xl);
+  padding:18px;
+  /* v2.0.9：阴影更精致 */
+  box-shadow:0 4px 20px rgba(0,0,0,0.06);
+  height:var(--top-card-height);
+  /* v2.0.9：色彩过渡 */
+  transition:background-color var(--anim-normal) var(--ease-out),
+             box-shadow var(--anim-normal) var(--ease-out);
+}
+.top-title{
+  font-size:13px;
+  color:var(--sub-text);
+  display:flex;justify-content:space-between;
+  margin-bottom:12px;
+  font-weight:var(--fw-medium);
+  letter-spacing:var(--letter-tight);
+}
+.top-nums{
+  display:flex;flex-wrap:wrap;
+  gap:7px;
+  justify-content:center;
+  max-height:160px;
+  overflow-y:auto;overflow-x:hidden;
+  padding-right:4px;
+}
+.top-nums::-webkit-scrollbar{width:4px}
+.top-nums::-webkit-scrollbar-thumb{
+  background:var(--sub-text);
+  border-radius:2px;
+  opacity:0.3;
+}
+
+/* ========== 主体内容区 ========== */
+.body-box{
+  margin-top:calc(var(--top-offset) + var(--safe-top));
+  padding:0 16px;
+  padding-bottom:calc(80px + var(--safe-bottom));
+}
+
+/* ========== 标签栏（分析/资料） ========== */
+.analysis-tab-bar,
+.zodiac-tab-bar{
+  display:flex;gap:8px;margin-bottom:16px;
+  /* v2.0.9：标签栏背景 */
+  background:var(--card);
+  padding:8px;
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-xs);
+}
+.analysis-tab-btn,
+.zodiac-tab-btn{
+  flex:1;
+  padding:11px clamp(4px,1vw,8px);
+  border-radius:var(--radius-sm);
+  border:none;
+  font-size:clamp(13px,2.8vw,15px);
+  font-weight:var(--fw-semibold);
+  background:transparent;
+  color:var(--sub-text);
+  cursor:pointer;
+  letter-spacing:var(--letter-tight);
+  /* v2.0.9：标签切换更平滑 */
+  transition:background-color var(--anim-fast) var(--ease-out),
+             color var(--anim-fast) var(--ease-out),
+             transform var(--anim-fast) var(--ease-out),
+             box-shadow var(--anim-fast) var(--ease-out);
+  touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.analysis-tab-btn:active,
+.zodiac-tab-btn:active{transform:scale(0.97)}
+.analysis-tab-btn.active{
+  background:var(--danger);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(255,59,48,0.30);
+}
+.analysis-tab-btn[data-analysis-tab="analysis"].active{
+  background:var(--primary-bg);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(0,122,255,0.30);
+}
+.analysis-tab-btn[data-analysis-tab="zodiac"].active{
+  background:var(--green-btn-bg);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(19,166,98,0.30);
+}
+.zodiac-tab-btn.active{
+  background:var(--primary-bg);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(0,122,255,0.30);
+}
+.zodiac-tab-btn[data-zodiac-tab="giong"].active{
+  background:#AF52DE;
+  color:#fff;
+  box-shadow:0 2px 8px rgba(175,82,222,0.30);
+}
+.zodiac-tab-btn[data-zodiac-tab="db"].active{
+  background:#007AFF;
+  color:#fff;
+  box-shadow:0 2px 8px rgba(0,122,255,0.30);
+}
+
+/* ========== 分析筛选栏 ========== */
+.analysis-filter-bar{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:18px;flex-wrap:wrap;
+  padding:14px;
+  background:var(--bg-secondary);
+  border-radius:var(--radius-md);
+  border:1px solid var(--border);
+}
+.analysis-filter-select,
+.analysis-filter-input,
+.analysis-filter-btn{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 10px;
+  font-size:13px;
+  background:var(--card);
+  color:var(--text);
+  font-weight:var(--fw-medium);
+  /* v2.0.9：聚焦/激活过渡 */
+  transition:border-color var(--anim-fast) var(--ease-out),
+             background-color var(--anim-fast) var(--ease-out),
+             box-shadow var(--anim-fast) var(--ease-out);
+}
+/* v2.7.2 WCAG 2.4.7：移除 outline:none，改由全局 :focus-visible 提供可见焦点轮廓 */
+.analysis-filter-select:focus,
+.analysis-filter-input:focus{
+  border-color:var(--fg-ios-blue);
+  background:var(--card);
+  box-shadow:0 0 0 3px rgba(0,122,255,0.10);
+}
+.analysis-filter-select{flex:1;min-width:70px}
+.analysis-filter-input{flex:0.8;min-width:60px}
+.analysis-filter-btn{
+  background:var(--primary-bg);
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  font-weight:var(--fw-semibold);
+  flex-shrink:0;
+  touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+  box-shadow:0 2px 6px rgba(0,122,255,0.25);
+  -webkit-tap-highlight-color:transparent;
+}
+.analysis-filter-btn:active{
+  opacity:0.7;
+  transform:scale(0.97);
+}
+
+/* ========== 分析区块标题 ========== */
+.analysis-section-title{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:clamp(17px,3.5vw,20px);
+  font-weight:var(--fw-bold);
+  color:var(--text);
+  margin-bottom:clamp(10px,2vw,16px);
+  padding:0 clamp(4px,1vw,8px);
+  letter-spacing:var(--letter-tight);
+}
+.analysis-desc{
+  font-size:clamp(11px,2vw,12px);
+  color:var(--sub-text);
+  margin-bottom:clamp(10px,2vw,16px);
+  font-weight:var(--fw-medium);
+  line-height:var(--lh-normal);
+}
+.analysis-conclusion{
+  background:var(--bg-secondary);
+  border-radius:var(--radius-md);
+  padding:clamp(12px,2vw,16px);
+  margin-top:clamp(10px,2vw,16px);
+  border:1px solid var(--border);
+}
+.analysis-conclusion-title{
+  font-size:clamp(13px,2.5vw,15px);
+  font-weight:var(--fw-bold);
+  color:var(--text);
+  margin-bottom:clamp(6px,1.5vw,10px);
+  letter-spacing:var(--letter-tight);
+}
+.analysis-item{
+  font-size:clamp(12px,2vw,13px);
+  color:var(--text);
+  padding:clamp(4px,0.6vw,6px) 0;
+  font-weight:var(--fw-medium);
+}
+
+/* ========== 切换按钮 ========== */
+.toggle-btn{
+  font-size:12px;
+  font-weight:var(--fw-semibold);
+  color:var(--fg-ios-blue);
+  background:rgba(0,122,255,0.10);
+  padding:5px 12px;
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  border:none;
+  letter-spacing:var(--letter-tight);
+  /* v2.0.9：微反馈 */
+  transition:background-color var(--anim-fast) var(--ease-out),
+             transform var(--anim-fast) var(--ease-out),
+             opacity var(--anim-fast) var(--ease-out);
+  touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.toggle-btn:active{
+  opacity:0.7;
+  background:rgba(0,122,255,0.20);
+  transform:scale(0.96);
+}
+
+/* ========== 通用页面容器 ========== */
+.analysis-tab-panel,
+.zodiac-tab-panel{
+  display:none;
+  animation:fadeIn 0.25s var(--ease-out);
+}
+.analysis-tab-panel.active,
+.zodiac-tab-panel.active{
+  display:block;
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ========== 高优先级：响应式微调（不影响原有断点） ========== */
+@media (max-width: 480px) {
+  .body-box{padding:0 12px;padding-bottom:calc(80px + var(--safe-bottom))}
+  .top-box{padding:calc(10px + var(--safe-top)) 12px 10px}
+  .top-card{padding:14px}
+}
+@media (max-width: 360px) {
+  .body-box{padding:0 10px;padding-bottom:calc(70px + var(--safe-bottom))}
+  .top-box{padding:calc(8px + var(--safe-top)) 10px 8px}
+  .top-card{padding:12px}
+}
+
+/* ====== v2.1.1 WCAG AA 硬编码替换 ====== */
+.analysis-tab-btn[data-analysis-tab="zodiac"].active{
+  background:var(--green-btn-bg);
+  box-shadow:0 2px 8px rgba(29,127,53,0.30);
+}

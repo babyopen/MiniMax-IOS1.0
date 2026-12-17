@@ -1,0 +1,763 @@
+/* ===================================
+   global.css - 全局基础样式（v2.0.9 增强版）
+   - 保留所有 v2.0.8 已有 CSS 变量（不破坏）
+   - 新增的语义化变量已在 design-tokens.css 中定义
+   - 优化基础组件：按钮、标签、卡片、Toast、Loading
+   =================================== */
+
+/* 全局重置与基础样式 */
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ===================================
+   v2.7.2 焦点可见性（WCAG 2.4.7 / 2.4.11）
+   修复前：全局无 :focus-visible 规则，且部分组件写了 outline:none
+           → 30 个可聚焦元素全部缺少可见焦点指示
+   修复后：键盘导航显示 2px 品牌色轮廓 + 2px 偏移；
+           鼠标点击不显示（:focus-visible 特性），不干扰移动端点击体验
+   =================================== */
+:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+  border-radius:var(--radius-xs);
+}
+/* 深色模式下轮廓需更亮才可见（--primary 在深色为 #0A8EFF，亮度足够） */
+/* 兜底：不支持 :focus-visible 的旧浏览器仍保留可见轮廓 */
+:focus:not(:focus-visible){
+  outline:none;
+}
+/* 输入类元素聚焦时保留自身高亮样式，但补上轮廓 */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:1px;
+}
+
+html{
+  scroll-behavior:smooth;
+  height:100%;
+  width:100%;
+  overflow:hidden;
+  -webkit-text-size-adjust:100%;
+}
+
+body{
+  background:var(--app-bg, var(--bg));
+  background-attachment:fixed;
+  color:var(--text);
+  min-height:100vh;
+  height:100%;
+  width:100%;
+  overflow:hidden;
+  position:relative;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  overscroll-behavior:none;
+  touch-action:manipulation;
+  cursor:pointer;
+  /* v2.0.9：全局色彩过渡（主题切换更顺滑） */
+  transition:background-color var(--anim-normal) var(--ease-out),
+             color var(--anim-normal) var(--ease-out);
+}
+
+/* v2.0.9 手机端滚动卡顿修复 */
+.page-scroll{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  /* v2.0.9：滚动更顺滑 */
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+}
+
+/* ========== 加载遮罩 ========== */
+.loading-mask{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background:var(--app-bg, var(--bg));
+  z-index:1001;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  transition:opacity var(--anim-normal) var(--ease-out);
+}
+.loading-mask.hide{opacity:0;pointer-events:none}
+.loading-spinner{
+  width:40px;
+  height:40px;
+  border:3px solid var(--bg-secondary);
+  border-top-color:var(--fg-ios-blue);
+  border-radius:50%;
+  animation:spin 0.9s linear infinite;
+  /* v2.0.9：硬件加速 */
+  will-change:transform;
+}
+@keyframes spin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+.loading-text{
+  font-size:var(--fs-base);
+  color:var(--sub-text);
+  font-weight:var(--fw-medium);
+  letter-spacing:var(--letter-wide);
+}
+
+/* ========== 按钮组件 ========== */
+.btn-group{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.icon-btn-group{gap:2px !important}
+
+/* 迷你按钮（普通文字按钮） */
+.btn-mini{
+  padding:6px 10px;
+  font-size:var(--fs-sm);
+  border:none;
+  border-radius:var(--radius-sm);
+  min-width:var(--btn-mini-min-width);
+  text-align:center;
+  background:var(--bg-secondary);
+  color:var(--fg-ios-blue);
+  cursor:pointer;
+  font-weight:var(--fw-medium);
+  /* v2.0.9：多属性过渡 */
+  transition:opacity var(--anim-fast) var(--ease-out),
+             background-color var(--anim-fast) var(--ease-out),
+             transform var(--anim-fast) var(--ease-out);
+  touch-action:manipulation;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-mini:active{
+  opacity:var(--tap-opacity);
+  transform:scale(var(--tap-scale));
+}
+.btn-mini.red{
+  background:rgba(255,59,48,0.1);
+  /* 红字压在红色半透明底上：--danger 仅 4.38:1，--fg-red 为 5.05:1（AA 达标） */
+  color:var(--fg-red);
+}
+
+/* 图标按钮（紧凑版） */
+.btn-icon{
+  min-width:var(--btn-icon-size);
+  width:var(--btn-icon-size);
+  height:var(--btn-icon-size);
+  padding:0;
+  display:grid;
+  place-items:center;
+  border-radius:var(--radius-sm);
+  font-size:15px;
+  background:var(--bg-secondary);
+  color:var(--fg-ios-blue);
+  border:2px solid transparent;
+  /* v2.0.9：增强微反馈 */
+  transition:opacity var(--anim-fast) var(--ease-out),
+             background-color var(--anim-fast) var(--ease-out),
+             transform var(--anim-fast) var(--ease-out),
+             border-color var(--anim-fast) var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
+  cursor:pointer;
+}
+.btn-icon:active{
+  opacity:var(--tap-opacity);
+  transform:scale(var(--tap-scale));
+}
+.btn-icon-red{
+  background:rgba(255,59,48,0.1) !important;
+  color:var(--fg-red) !important;
+}
+
+/* 主按钮（底部操作栏） */
+.btn-bar{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+}
+.btn-line{
+  flex:1;
+  padding:11px 14px;
+  border:none;
+  border-radius:var(--radius-sm);
+  background:var(--primary-bg);
+  color:#FFFFFF;
+  cursor:pointer;
+  font-weight:var(--fw-semibold);
+  font-size:var(--fs-md);
+  letter-spacing:var(--letter-tight);
+  /* v2.0.9：更平滑的过渡 */
+  transition:opacity var(--anim-fast) var(--ease-out),
+             transform var(--anim-fast) var(--ease-out),
+             box-shadow var(--anim-fast) var(--ease-out);
+  touch-action:manipulation;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  /* v2.0.9：微弱立体感 */
+  box-shadow:0 2px 6px rgba(0,122,255,0.20);
+}
+.btn-line:active{
+  opacity:0.7;
+  transform:scale(0.98);
+  box-shadow:0 1px 3px rgba(0,122,255,0.15);
+}
+
+/* ========== 标签组件（核心：生肖/波色/属性/五行/头数/尾数/尾合/大小） ========== */
+.tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+.tag{
+  padding:7px 14px;
+  border-radius:var(--radius-sm);
+  position:relative;
+  background:var(--bg-secondary);
+  border:2px solid transparent;
+  font-size:var(--fs-base);
+  min-height:34px;
+  cursor:pointer;
+  font-weight:var(--fw-medium);
+  color:var(--text);
+  letter-spacing:var(--letter-tight);
+  /* v2.0.9：增强微交互反馈 */
+  transition:all var(--anim-fast) var(--ease-out);
+  touch-action:manipulation;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.tag.active{
+  background:var(--primary-bg);
+  color:#FFFFFF;
+  font-weight:var(--fw-semibold);
+  /* v2.0.9：激活态有微妙光晕 */
+  box-shadow:0 2px 8px rgba(0,122,255,0.30);
+}
+.tag.locked{
+  background:rgba(255,59,48,0.12);
+  color:var(--fg-red);
+  cursor:default;
+}
+.tag.locked:active{transform:none}
+.tag:active{
+  transform:scale(0.94);
+  /* v2.0.9：按下态更明显 */
+  background:rgba(0,122,255,0.08);
+}
+.tag.active:active{
+  background:var(--primary-bg);
+  transform:scale(0.94);
+  box-shadow:0 1px 4px rgba(0,122,255,0.25);
+}
+
+/* 标记点 / 标记徽章 */
+.mark-dot{
+  position:absolute;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:1;
+  /* v2.0.9：轻微放大以更醒目 */
+}
+.mark-badge{
+  position:absolute;
+  top:1px;
+  right:1px;
+  min-width:14px;
+  height:14px;
+  padding:0 4px;
+  border-radius:7px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  font-weight:var(--fw-bold);
+  line-height:1;
+  color:#FFFFFF;
+  border:1px solid #FFFFFF;
+  box-shadow:0 1px 2px rgba(0,0,0,0.18);
+  pointer-events:none;
+  z-index:2;
+  letter-spacing:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+}
+
+/* ========== 号码球组件 ========== */
+.num-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  flex-shrink:0;
+}
+.num-ball{
+  width:var(--ball-size);
+  height:var(--ball-size);
+  border-radius:50%;
+  color:#FFFFFF;
+  display:grid;
+  place-items:center;
+  font-size:var(--fs-base);
+  font-weight:var(--fw-semibold);
+  -webkit-user-select:text;
+  user-select:text;
+  /* v2.0.9：号码球更立体 */
+  box-shadow:inset 0 -1px 2px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.08);
+}
+/* v2.0.9：号码球使用渐变，与生肖页面 ball 统一风格 */
+.红色{
+  background:radial-gradient(circle at 30% 30%, #FF6B6B, #D70015);
+}
+.蓝色{
+  background:radial-gradient(circle at 30% 30%, #5AC8FA, #096DD9);
+}
+.绿色{
+  background:radial-gradient(circle at 30% 30%, #73D13D, #389E0D);
+}
+.tag-zodiac{
+  font-size:9px;
+  color:var(--sub-text);
+  font-weight:var(--fw-medium);
+  letter-spacing:var(--letter-wide);
+}
+
+/* ========== 号码选择标签网格 ========== */
+.num-tags{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  margin:10px 0;
+  width:100%;
+  max-width:100%;
+  min-height:0;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.num-tags .tag{
+  aspect-ratio:1/1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border-radius:var(--radius-md);
+  font-size:var(--fs-md);
+  font-weight:var(--fw-bold);
+  padding:0;
+  min-height:0;
+  min-width:0;
+  /* v2.0.9：号码选中态更醒目 */
+}
+.num-tags .tag.active{
+  background:var(--primary-bg);
+  color:#FFFFFF;
+  box-shadow:0 3px 10px rgba(0,122,255,0.35);
+}
+
+/* ========== 排除号码网格 ========== */
+.exclude-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  margin:10px 0;
+  width:100%;
+  max-width:100%;
+  min-height:0;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.exclude-tag{
+  aspect-ratio:1/1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:var(--bg-secondary);
+  border-radius:var(--radius-md);
+  cursor:pointer;
+  font-weight:var(--fw-medium);
+  /* v2.0.9：增强微反馈 */
+  transition:all var(--anim-fast) var(--ease-out);
+  touch-action:manipulation;
+  -webkit-user-select:none;
+  user-select:none;
+  font-size:var(--fs-base);
+  text-align:center;
+  line-height:1;
+  padding:0;
+  border:2px solid transparent;
+}
+.exclude-tag.excluded{
+  background:var(--danger);
+  color:#FFFFFF;
+  font-weight:var(--fw-semibold);
+  box-shadow:0 2px 8px rgba(255,59,48,0.30);
+  border-color:var(--danger);
+}
+.exclude-tag:active{
+  transform:scale(0.94);
+}
+.exclude-header{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:8px;
+  font-size:var(--fs-md);
+  font-weight:var(--fw-medium);
+}
+
+/* ========== Toast 提示 ========== */
+.toast{
+  position:fixed;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) scale(0.92);
+  z-index:10001;
+  padding:13px 26px;
+  background:rgba(0,0,0,0.82);
+  -webkit-backdrop-filter:blur(14px) saturate(180%);
+  backdrop-filter:blur(14px) saturate(180%);
+  color:#FFFFFF;
+  border-radius:var(--radius-md);
+  font-size:var(--fs-lg);
+  font-weight:var(--fw-medium);
+  opacity:0;
+  visibility:hidden;
+  /* v2.0.9：更顺滑的进出场动画 */
+  transition:all var(--anim-normal) var(--ease-spring);
+  pointer-events:none;
+  max-width:80%;
+  text-align:center;
+  letter-spacing:var(--letter-tight);
+  box-shadow:0 8px 24px rgba(0,0,0,0.30);
+}
+.toast.show{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,-50%) scale(1);
+}
+
+/* ========== 批量选择弹窗 ========== */
+.batch-modal{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  visibility:hidden;
+  transition:all var(--anim-normal) var(--ease-out);
+}
+.batch-modal.show{opacity:1;visibility:visible}
+.batch-modal-overlay{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  /* 2026-12-10：对齐其它弹窗遮罩——半透明 + 模糊，
+     让面板的 backdrop-filter 有可模糊的内容，磨砂质感才可见 */
+  background:var(--modal-overlay-bg,rgba(0,0,0,0.45));
+  -webkit-backdrop-filter:blur(var(--modal-overlay-blur,8px));
+  backdrop-filter:blur(var(--modal-overlay-blur,8px));
+}
+.batch-modal-content{
+  position:relative;
+  width:90%;
+  max-width:400px;
+  /* 2026-12-10：对齐 giongbeta 弹窗磨砂基准（--modal-bg 做实底色 + 高强度模糊饱和） */
+  background:var(--modal-bg,var(--card));
+  -webkit-backdrop-filter:blur(var(--modal-glass-blur)) saturate(var(--modal-glass-saturate));
+  backdrop-filter:blur(var(--modal-glass-blur)) saturate(var(--modal-glass-saturate));
+  border:0.5px solid var(--border);
+  border-radius:var(--modal-panel-radius);
+  overflow:hidden;
+  box-shadow:var(--modal-panel-shadow);
+  transform:translateY(20px) scale(0.96);
+  transition:transform var(--anim-normal) var(--ease-spring);
+}
+.batch-modal.show .batch-modal-content{
+  transform:translateY(0) scale(1);
+}
+.batch-modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+}
+.batch-modal-header h3{
+  font-size:var(--fs-lg);
+  font-weight:var(--fw-semibold);
+  letter-spacing:var(--letter-tight);
+}
+.batch-modal-close{
+  cursor:pointer;
+  font-size:22px;
+  color:var(--sub-text);
+  padding:4px 8px;
+  line-height:1;
+  /* v2.0.9：关闭按钮反馈 */
+  transition:opacity var(--anim-fast) var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
+}
+.batch-modal-close:active{opacity:var(--tap-opacity)}
+.batch-modal-body{padding:16px 20px 20px}
+.batch-modal-hint{
+  font-size:var(--fs-sm);
+  color:var(--sub-text);
+  margin-bottom:10px;
+  line-height:var(--lh-normal);
+}
+.batch-modal-input{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  font-size:13px;
+  /* 2026-12-10：输入框用不透明底色，避免半透 --card 叠在磨砂面板上透出底层文字 */
+  background:var(--bg);
+  color:var(--text);
+  /* v2.7.2 WCAG 2.4.7：移除 outline:none，焦点轮廓由全局 :focus-visible 提供 */
+  margin-bottom:12px;
+  box-sizing:border-box;
+  /* v2.0.9：聚焦时更明显的边框过渡 */
+  transition:border-color var(--anim-fast) var(--ease-out),
+             background-color var(--anim-fast) var(--ease-out);
+  font-family:inherit;
+}
+.batch-modal-input:focus{
+  border-color:var(--fg-ios-blue);
+}
+.batch-modal-btn{
+  width:100%;
+  padding:10px 12px;
+  border:none;
+  border-radius:12px;
+  background:var(--primary-bg);
+  color:#fff;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  letter-spacing:var(--letter-tight);
+  /* v2.0.9：微反馈更柔和 */
+  transition:opacity var(--anim-fast) var(--ease-out),
+             transform var(--anim-fast) var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
+}
+.batch-modal-btn:active{
+  opacity:0.7;
+  transform:scale(0.98);
+}
+
+/* ========== 免责声明 ========== */
+.disclaimer{
+  text-align:center;
+  font-size:var(--fs-sm);
+  color:var(--sub-text);
+  margin:20px 0;
+  padding-bottom:10px;
+  font-weight:var(--fw-medium);
+  letter-spacing:var(--letter-wide);
+}
+input[type="checkbox"]{
+  transform:scale(0.9);
+  margin-right:4px;
+  touch-action:manipulation;
+  accent-color:var(--fg-ios-blue);
+}
+
+/* ========== 空状态提示 ========== */
+.empty-tip{
+  text-align:center;
+  padding:clamp(18px,4vw,28px) 0;
+  color:var(--sub-text);
+  font-size:clamp(var(--fs-sm),2.5vw,var(--fs-base));
+  font-weight:var(--fw-medium);
+}
+
+/* ========== 加载更多 ========== */
+.load-more{
+  text-align:center;
+  padding:13px;
+  background:var(--bg-secondary);
+  border-radius:var(--radius-md);
+  color:var(--fg-ios-blue);
+  font-size:var(--fs-md);
+  font-weight:var(--fw-semibold);
+  cursor:pointer;
+  margin-top:10px;
+  touch-action:manipulation;
+  -webkit-user-select:none;
+  user-select:none;
+  border:none;
+  font-family:inherit;
+  width:100%;
+  letter-spacing:var(--letter-tight);
+  /* v2.0.9：增强反馈 */
+  transition:opacity var(--anim-fast) var(--ease-out),
+             background-color var(--anim-fast) var(--ease-out),
+             transform var(--anim-fast) var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
+}
+.load-more:active{
+  opacity:0.7;
+  transform:scale(0.99);
+  background:rgba(0,122,255,0.10);
+}
+
+/* ========== 滚动边距（修复固定顶部栏遮挡） ========== */
+#mod-saved, #mod-zodiac, #mod-color, #mod-type, #mod-element,
+#mod-head, #mod-tail, #mod-sum, #mod-bs, #mod-num, #mod-exclude {
+  scroll-margin-top: calc(var(--top-offset) + var(--safe-top) + 10px);
+}
+
+/* ========== 低端设备性能优化模式（保留 v2.0.8） ========== */
+body.low-performance-mode *{
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+body.low-performance-mode .quick-nav{
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  background:rgba(255,255,255,0.95) !important;
+}
+
+body.low-performance-mode .card,
+body.low-performance-mode .top-card,
+body.low-performance-mode .btn-mini,
+body.low-performance-mode .tag,
+body.low-performance-mode .exclude-tag{
+  box-shadow:none !important;
+}
+
+/* ========== 尊重系统级动画偏好 ========== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ========== 尊重系统级透明度偏好（Apple 设计原则 §14） ==========
+   用户在辅助功能里选了"降低透明度"→ 所有毛玻璃变实底，backdrop-filter 关闭，
+   背景色加深保证文字对比度不依赖毛玻璃背后的内容。 */
+@media (prefers-reduced-transparency: reduce) {
+  .quick-nav,
+  .db-card,
+  .back-top-btn,
+  .modal-overlay,
+  .batch-modal,
+  .batch-modal-content,
+  .backtest-modal,
+  .ios-bottom-sheet {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--card) !important;
+  }
+  /* 2026-12-10：批量弹窗面板底色本就是 --modal-bg（更实），
+     沿用 --modal-bg 而非回退到半透 --card，避免降低透明度偏好下反而更透 */
+  .batch-modal-content {
+    background-color: var(--modal-bg) !important;
+  }
+  /* 高对比度下毛玻璃上的文字已经自然清晰，因为不再混色 */
+}
+
+/* ========== 尊重系统级高对比度偏好（Apple 设计原则 §14） ==========
+   用户选了"增加对比度"→ 毛玻璃彻底变实底 + 加细边框区分层级，
+   文本色饱和度提升 20%。 */
+@media (prefers-contrast: more) {
+  .quick-nav,
+  .db-card,
+  .back-top-btn,
+  .modal-overlay,
+  .batch-modal,
+  .batch-modal-content,
+  .backtest-modal,
+  .ios-bottom-sheet {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--card) !important;
+    border: 1px solid var(--text) !important;
+  }
+  .batch-modal-content {
+    background-color: var(--modal-bg) !important;
+  }
+  /* 焦点指示加强：从 2px → 3px，偏移从 2px → 3px */
+  :focus-visible {
+    outline-width: 3px !important;
+    outline-offset: 3px !important;
+    outline-style: solid !important;
+  }
+}
+
+/* ========== 2026-12-09：全局磨砂玻璃效果 ==========
+   所有使用 var(--card) 背景的容器自动获得 backdrop-filter 模糊，
+   使下层渐变/图片背景透出，形成半透明磨砂质感。
+   不改动任何具体卡片的选择器，仅通过统一变量 + 通用规则实现。 */
+.card,
+.filter-item,
+.analysis-card,
+.hot-card,
+.hot-card.full,
+.db-card,
+.tail-backtest-content,
+.settings-shell,
+.zodiac-tab-panel,
+.top-box,
+.card-mgr,
+.card-mgr-item,
+.ka-pian-card,
+.zone-card,
+.data-item-z,
+.rank-box,
+.hot-summary-row,
+.detail-box,
+.core-conclusion,
+.follow-table-z,
+.db-miss-item,
+.db-card-item,
+.db-miss-tag,
+.zone-peak,
+.zone-high,
+.zone-ovht,
+.zone-mid,
+.zone-active,
+.zone-low {
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+}

@@ -1,0 +1,28 @@
+# 依赖与产物
+node_modules/
+dist/
+build/
+.cache/
+.tmp/
+# 第三方库本地化产物（压缩后源码，非项目代码，不参与 lint）
+vendor/
+
+# Capacitor 原生工程与 Web 资源构建副本（生成目录，非源码）
+www/
+ios/
+android/
+
+# IDE 与系统
+.vscode/
+.idea/
+.DS_Store
+*.log
+*.tmp
+
+# 临时测试与草稿
+/tmp/
+*.test.js
+*.spec.js
+
+# 历史归档（仅作参考，禁止参与 lint）
+指令、逻辑说明等/

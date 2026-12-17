@@ -1,0 +1,214 @@
+/**
+ * 底部胶囊导航
+ * 结构：.app-dock 容器 → .app-dock-bar（4 个 tab + 滑块）+ .app-dock-fab（圆形按钮）
+ * 交互：点击 tab 由事件层 data-action="switchBottomNav" 处理；
+ *      滑块位置由 --dock-i 控制，选中态由 aria-selected 控制。
+ */
+
+/* ========== 主题变量：自适应浅色 / 深色 ========== */
+:root{
+  --dock-bar-bg:rgba(255,255,255,.52);
+  --dock-bar-inset:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 .5px rgba(255,255,255,.65);
+  --dock-bar-shadow:0 10px 30px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06);
+  --dock-well-bg:rgba(255,255,255,.78);
+  --dock-well-shadow:inset 0 1px 2px rgba(0,0,0,.08), 0 0 0 .5px rgba(255,255,255,.7);
+  --dock-blur:blur(22px) saturate(180%);
+  --dock-gloss:linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0) 45%, rgba(255,255,255,.16));
+  --dock-text:#3A3A3C;
+  --dock-accent:#0065DB;
+  --dock-icon-line:#FFFFFF;
+  --dock-ball:#E8E8ED;
+  --dock-focus:#0065DB;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --dock-bar-bg:rgba(44,46,50,.5);
+    --dock-bar-inset:inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 .5px rgba(255,255,255,.1);
+    --dock-bar-shadow:0 12px 32px rgba(0,0,0,.5);
+    --dock-well-bg:rgba(255,255,255,.13);
+    --dock-well-shadow:inset 0 1px 2px rgba(0,0,0,.35), 0 0 0 .5px rgba(255,255,255,.12);
+    --dock-blur:blur(22px) saturate(160%);
+    --dock-gloss:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 45%, rgba(255,255,255,.06));
+    --dock-text:#F7FBFF;
+    --dock-accent:#3D6F8E;
+    --dock-icon-line:#2A2D30;
+    --dock-ball:#F7FBFF;
+    --dock-focus:#3D6F8E;
+  }
+}
+[data-theme="dark"]{
+  --dock-bar-bg:rgba(44,46,50,.5);
+  --dock-bar-inset:inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 .5px rgba(255,255,255,.1);
+  --dock-bar-shadow:0 12px 32px rgba(0,0,0,.5);
+  --dock-well-bg:rgba(255,255,255,.13);
+  --dock-well-shadow:inset 0 1px 2px rgba(0,0,0,.35), 0 0 0 .5px rgba(255,255,255,.12);
+  --dock-blur:blur(22px) saturate(160%);
+  --dock-gloss:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 45%, rgba(255,255,255,.06));
+  --dock-text:#F7FBFF;
+  --dock-accent:#3D6F8E;
+  --dock-icon-line:#2A2D30;
+  --dock-ball:#F7FBFF;
+  --dock-focus:#3D6F8E;
+}
+
+/* 容器：底部固定，左右留白，适配安全区 */
+.app-dock{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:1001;
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  align-items:center;
+  padding:0 16px calc(4px + env(safe-area-inset-bottom, 0px));
+  box-sizing:border-box;
+  pointer-events:none;
+}
+.app-dock > *{pointer-events:auto}
+
+/* 胶囊主体 */
+.app-dock-bar{
+  position:relative;
+  flex:1;
+  max-width:340px;
+  height:66px;
+  padding:6px;
+  border-radius:999px;
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  background:var(--dock-bar-bg);
+  box-shadow:var(--dock-bar-inset), var(--dock-bar-shadow);
+  -webkit-backdrop-filter:var(--dock-blur);
+  backdrop-filter:var(--dock-blur);
+  box-sizing:border-box;
+}
+
+/* 液态玻璃光泽层 */
+.app-dock-bar::before,
+.app-dock-fab::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:var(--dock-gloss);
+  pointer-events:none;
+}
+
+/* 选中滑块 */
+.app-dock-well{
+  position:absolute;
+  top:6px;
+  bottom:6px;
+  left:6px;
+  width:calc((100% - 12px) / 4);
+  border-radius:999px;
+  background:var(--dock-well-bg);
+  box-shadow:var(--dock-well-shadow);
+  transform:translateX(calc(var(--dock-i, 0) * 100%));
+  transition:transform .5s cubic-bezier(.3, 1.35, .5, 1);
+}
+
+/* 导航项 */
+.app-dock-tab{
+  position:relative;
+  z-index:1;
+  background:none;
+  border:0;
+  color:var(--dock-text);
+  font:inherit;
+  font-size:11px;
+  font-weight:600;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  cursor:pointer;
+  border-radius:999px;
+  padding:0;
+  transition:color .3s, transform .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.app-dock-tab svg{
+  width:26px;
+  height:26px;
+  transition:transform .35s cubic-bezier(.3, 1.5, .5, 1);
+}
+.app-dock-tab:active svg{transform:scale(.88)}
+.app-dock-tab[aria-selected="true"]{color:var(--dock-accent)}
+.app-dock-tab[aria-selected="true"] svg{transform:translateY(-1px)}
+.app-dock-tab:focus-visible,
+.app-dock-fab:focus-visible{
+  outline:2px solid var(--dock-focus);
+  outline-offset:2px;
+}
+
+/* 图标内的写死描边随主题切换（浅色白线切割深色图标，深色保持原样） */
+.app-dock-bar svg [stroke="#2a2d30"]{stroke:var(--dock-icon-line)}
+
+/* 右侧圆形按钮 */
+.app-dock-fab{
+  position:relative;
+  width:66px;
+  height:66px;
+  flex:none;
+  border-radius:50%;
+  border:0;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  padding:0;
+  background:var(--dock-bar-bg);
+  box-shadow:var(--dock-bar-inset), var(--dock-bar-shadow);
+  -webkit-backdrop-filter:var(--dock-blur);
+  backdrop-filter:var(--dock-blur);
+  transition:transform .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.app-dock-fab:active{transform:scale(.93)}
+.app-dock-fab svg{
+  position:relative;
+  z-index:1;
+  width:38px;
+  height:38px;
+  transition:transform .6s cubic-bezier(.3, 1.4, .5, 1);
+}
+/* 圆形按钮内的球体随主题调整，浅色下用浅灰避免与白色按钮融合 */
+.app-dock-fab svg circle{fill:var(--dock-ball)}
+.app-dock-fab.spin svg{transform:rotate(360deg)}
+
+/* 内容区底部留白：避免被更高的新导航遮挡 */
+.page-scroll .body-box{
+  padding-bottom:calc(94px + var(--safe-bottom));
+}
+
+/* 快捷导航栏上移，避免与新导航重叠 */
+.quick-nav{
+  bottom:calc(84px + var(--safe-bottom));
+}
+
+/* 返回顶部按钮上移，避免被新导航遮挡 */
+.back-top-btn{
+  bottom:calc(84px + var(--safe-bottom));
+}
+
+/* 小屏适配 */
+@media (max-width:480px){
+  /* 手机端进一步贴底：安全区只保留约 40%，减少底部空白 */
+  .app-dock{padding-bottom:calc(4px + env(safe-area-inset-bottom, 0px) * 0.4)}
+  .app-dock-bar{height:58px;max-width:300px}
+  .app-dock-fab{width:58px;height:58px}
+  .app-dock-fab svg{width:32px;height:32px}
+  .app-dock-tab svg{width:24px;height:24px}
+  .app-dock-tab{font-size:10px}
+  .page-scroll .body-box{padding-bottom:calc(76px + var(--safe-bottom))}
+  .quick-nav{bottom:calc(68px + var(--safe-bottom))}
+  .back-top-btn{bottom:calc(68px + var(--safe-bottom))}
+}
+
+/* 尊重系统减弱动态效果 */
+@media (prefers-reduced-motion:reduce){
+  .app-dock *{transition:none !important}
+}

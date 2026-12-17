@@ -1,0 +1,693 @@
+/* ===================================
+   ios-style.css - iOS适配、安全区、毛玻璃、深色模式
+   =================================== */
+
+/* 底部导航栏 - 毛玻璃效果 */
+:root{
+  --nav-glass-bg:rgba(255,255,255,0.55);
+  --nav-glass-border:rgba(255,255,255,0.35);
+  --nav-glass-shadow:rgba(0,0,0,0.06);
+  --nav-item-bg:rgba(0,0,0,0.04);
+  --nav-item-border:rgba(0,0,0,0.06);
+  --nav-item-text:rgba(0,0,0,0.45);
+  --nav-item-active-text:rgba(0,0,0,0.85);
+  --nav-item-active-bg:rgba(0,0,0,0.08);
+  /* 区域（zone）配色变量（2026-06-09 修复 light mode 丢失）
+     原 55a01d3 重构时只加在 dark mode 的 :root 中，导致 light mode 下
+     .zone-mid / .zone-active / .zone-wait 等 class 颜色全部丢失。
+     颜色值与原 card.css 字面值一一对应，确保视觉与重构前一致。 */
+  --zone-peak:#FF453A;--zone-peak-bg:rgba(255,69,58,0.18);--zone-peak-bg-12:rgba(255,69,58,0.12);
+  --zone-high:#FF9500;--zone-high-bg:rgba(255,149,0,0.15);--zone-high-bg-12:rgba(255,149,0,0.12);
+  --zone-ovht:#FF6B6B;--zone-ovht-bg:rgba(255,107,107,0.14);--zone-ovht-bg-12:rgba(255,107,107,0.12);
+  --zone-mid:#0A84FF;--zone-mid-bg:rgba(0,122,255,0.12);--zone-mid-bg-8:rgba(0,122,255,0.08);
+  --zone-active:#E6A823;--zone-active-bg:rgba(230,168,35,0.14);--zone-active-bg-12:rgba(230,168,35,0.12);
+  --zone-low:#30D158;--zone-low-bg:rgba(48,209,88,0.12);
+  --zone-wait:#AF52DE;--zone-wait-bg:rgba(175,82,222,0.12);
+}
+
+/* 低端设备降级：降低模糊强度以提升滚动性能 */
+@media (max-width: 375px), (max-height: 667px) {
+  .quick-nav{
+    -webkit-backdrop-filter:blur(8px) saturate(150%);
+    backdrop-filter:blur(8px) saturate(150%);
+  }
+}
+
+/* 快捷导航 - 毛玻璃 */
+.quick-nav{
+  position:fixed;left:16px;right:16px;bottom:calc(70px + var(--safe-bottom));z-index:1000;
+  max-width:calc(100% - 32px);
+  background:var(--nav-glass-bg);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  border-radius:24px;
+  box-shadow:0 4px 24px var(--nav-glass-shadow),0 0 0 0.5px var(--nav-glass-border);
+  overflow:hidden;transition:all var(--anim-normal);
+}
+.quick-nav.collapsed{height:0;width:0;padding:0;margin:0;opacity:0;overflow:hidden}
+.quick-nav.expanded{height:auto}
+.nav-tabs{display:flex;gap:8px;padding:10px;flex-wrap:wrap;max-height:none;justify-content:center}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{
+  padding:9px 15px;border-radius:14px;background:var(--nav-item-bg);color:var(--nav-item-text);
+  font-size:13px;font-weight:500;border:1px solid var(--nav-item-border);cursor:pointer;flex-shrink:0;
+  transition:all var(--anim-fast);touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+.nav-tab:active{background:var(--nav-item-active-bg);color:var(--nav-item-active-text)}
+.nav-tab.active{background:var(--primary-bg);color:#fff;border-color:var(--primary-bg);font-weight:700}
+.nav-tab[data-page="random"][data-tab-name="giong"].active{background:#AF52DE;border-color:#AF52DE}
+.nav-tab[data-page="analysis"][data-tab-name="zodiac"].active{background:var(--green-btn-bg);border-color:var(--green-btn-bg)}
+
+/* 返回顶部按钮 - 毛玻璃 */
+.back-top-btn{
+  position:fixed;right:16px;bottom:calc(90px + var(--safe-bottom));z-index:997;width:44px;height:44px;
+  border-radius:50%;background:rgba(0,122,255,0.9);-webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);color:#FFFFFF;border:none;font-size:18px;cursor:pointer;
+  display:grid;place-items:center;opacity:0;transition:opacity var(--anim-normal);pointer-events:none;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+.back-top-btn.show{opacity:1;pointer-events:auto}
+.back-top-btn:active{opacity:0.6}
+
+/* ====================== 深色模式全局适配 ====================== */
+/* 2026-11-30：排除 [data-theme="light"]，支持设置页在深色系统下强制浅色 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]){
+    --bg:#000000;
+    --card:rgba(28, 28, 30, 0.72); /* 2026-12-09：磨砂玻璃半透明 */
+    --text:#FFFFFF;
+    --sub-text:#B0B0B8;
+    --primary:#0A8EFF;
+    --primary-bg:#0078D4;
+    --danger:#FF453A;
+    --blue:#0A8EFF;
+    --green:#30D158;
+    /* 区域（zone）配色集中变量（2026-06-09 重构，card.css 中重复 3 次的字面值改用变量） */
+    --zone-peak:#FF453A;--zone-peak-bg:rgba(255,69,58,0.18);--zone-peak-bg-12:rgba(255,69,58,0.12);
+    --zone-high:#FF9500;--zone-high-bg:rgba(255,149,0,0.15);--zone-high-bg-12:rgba(255,149,0,0.12);
+    --zone-ovht:#FF6B6B;--zone-ovht-bg:rgba(255,107,107,0.14);--zone-ovht-bg-12:rgba(255,107,107,0.12);
+    --zone-mid:#0A84FF;--zone-mid-bg:rgba(0,122,255,0.12);--zone-mid-bg-8:rgba(0,122,255,0.08);
+    --zone-active:#E6A823;--zone-active-bg:rgba(230,168,35,0.14);--zone-active-bg-12:rgba(230,168,35,0.12);
+    --zone-low:#30D158;--zone-low-bg:rgba(48,209,88,0.12);
+    --zone-wait:#AF52DE;--zone-wait-bg:rgba(175,82,222,0.12);
+    --border:rgba(255,255,255,0.1);
+    --overlay:rgba(0,0,0,0.85);
+    --bg-secondary:#2C2C2E;
+    /* 导航深色变量 */
+    --nav-glass-bg:rgba(28,28,30,0.55);
+    --nav-glass-border:rgba(255,255,255,0.1);
+    --nav-glass-shadow:rgba(0,0,0,0.3);
+    --nav-item-bg:rgba(255,255,255,0.06);
+    --nav-item-border:rgba(255,255,255,0.12);
+    --nav-item-text:rgba(255,255,255,0.5);
+    --nav-item-active-text:rgba(255,255,255,0.95);
+    --nav-item-active-bg:rgba(255,255,255,0.12);
+  }
+  
+  /* 生肖卡片暗色适配 */
+  .db-card{background:rgba(255,255,255,0.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+  .db-result-container{background:linear-gradient(135deg, rgba(0,122,255,0.12), rgba(175,82,222,0.12))}
+  .db-card-item.card-rank-1{background:linear-gradient(145deg, #4A4000, #3A3000)}
+  .db-card-item.card-rank-2{background:linear-gradient(145deg, #505050, #404040)}
+  .db-card-item.card-rank-3{background:linear-gradient(145deg, #4A4030, #3A3020)}
+  .db-card-item.card-rank-other{background:linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))}
+  .db-card-item.card-rank-1 .db-rank-badge{background:rgba(255,255,255,0.25);color:#FFE066}
+  .db-card-item.card-rank-2 .db-rank-badge{background:rgba(255,255,255,0.25);color:#D0D0D0}
+  .db-card-item.card-rank-3 .db-rank-badge{background:rgba(255,255,255,0.15);color:#E8A962}
+  .db-card-item.card-rank-other .db-rank-badge{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.5)}
+  .db-card-item .db-card-name{color:var(--text)}
+  .db-divider{background:rgba(255,255,255,0.08)}
+  .db-miss-container{border-top:1px solid rgba(255,255,255,0.08)}
+  
+  /* 生肖卡片暗色适配 */
+  .db-card{background:var(--card)}
+  .db-result-container{background:var(--bg-secondary)}
+  .db-card-item.card-rank-other{background:var(--bg-secondary)}
+  .db-card-item.card-rank-other .db-rank-badge{background:rgba(255,255,255,0.12);color:var(--sub-text)}
+  .db-miss-item{background:rgba(0,0,0,0.2)}
+  .db-miss-tag.miss-hot{background:rgba(255,69,58,0.16);color:var(--fg-red)}
+  .db-miss-tag.miss-warm{background:rgba(10,132,255,0.14);color:var(--fg-ios-blue)}
+  .db-miss-tag.miss-deep{background:rgba(191,90,242,0.16);color:#BF5AF2}
+
+  /* 弹窗深色适配 */
+  .backtest-modal-content{background:#1c1c1e}
+  .backtest-modal-header{background:#1c1c1e;border-bottom-color:rgba(255,255,255,0.1)}
+  #zodiac-stat-modal > div{background:var(--modal-bg)}
+  #zodiac-stat-modal > div > div:first-child{border-bottom-color:rgba(255,255,255,0.1)}
+  #zodiac-stat-title{color:#ffffff}
+  #zodiac-stat-close{color:#ffffff}
+  #zodiac-stat-modal .zone-stat-item{background:rgba(255,255,255,0.06)}
+  #zodiac-stat-modal .zone-stat-item-value{color:#ffffff}
+  #zodiac-stat-modal .zone-stat-title{color:#98989f;border-bottom-color:rgba(255,255,255,0.1)}
+  #zodiac-stat-modal .zone-stat-period{background:rgba(255,255,255,0.06)}
+  #zodiac-stat-modal .zone-stat-period-title{color:#ffffff}
+  #zodiac-stat-modal .zone-stat-period-item{color:#ffffff}
+  
+  /* 最新一期跟随统计深色适配 */
+  .latest-follow-card{color:#ffffff}
+  .latest-follow-subtitle{color:#98989f}
+  .latest-follow-content{background:var(--card)}
+  .latest-follow-chain{border-bottom-color:var(--border)}
+  .latest-zodiac{background:rgba(10,132,255,0.2);color:var(--fg-ios-blue)}
+  .follow-zodiac{background:rgba(255,255,255,0.08);color:#ffffff}
+  .latest-follow-item{background:var(--bg-secondary)}
+  .latest-follow-name{color:#ffffff}
+  
+  /* 频率标签深色适配 */
+  .freq-tab-btn{background:rgba(255,255,255,0.06)}
+
+  /* ====================== 回测追踪模块 dark mode 适配 ====================== */
+  /* 摘要容器 + 记录行：暗背景下提亮背景（提高透明度让背景更明显可见） */
+  .backtest-summary{background:rgba(255,255,255,0.07)}
+  .backtest-record-row{background:rgba(255,255,255,0.08);border-left-color:rgba(255,255,255,0.22)}
+  .backtest-records-inline .backtest-record-row{background:rgba(255,255,255,0.08);border-left-color:rgba(255,255,255,0.22)}
+
+  /* 命中/备选/未命中/待开奖行：对应语义色加深（暗底上更清晰） */
+  .backtest-record-row.backtest-hit{background:rgba(10,132,255,0.07);border-left-color:var(--fg-ios-blue)}
+  .backtest-record-row.backtest-backup-hit{background:rgba(10,132,255,0.06);border-left-color:var(--fg-ios-blue)}
+  .backtest-record-row.backtest-miss{background:rgba(255,69,58,0.06);border-left-color:#FF453A}
+  .backtest-record-row.backtest-pending{background:rgba(10,132,255,0.10);border-left-color:var(--fg-ios-blue)}
+
+  /* 文本颜色：暗模式下使用半透明白提亮（确保清晰可见） */
+  .backtest-record-period{color:rgba(235,235,245,0.95)}
+  .backtest-record-predict{color:rgba(235,235,245,0.8)}
+  .backtest-record-result{color:rgba(235,235,245,0.92)}
+  .backtest-records-inline .backtest-record-period{color:rgba(235,235,245,0.95)}
+  .backtest-records-inline .backtest-record-predict{color:rgba(235,235,245,0.85)}
+  .backtest-records-inline .backtest-record-result{color:rgba(235,235,245,0.92)}
+  .backtest-records-inline .backtest-record-result b{color:#ffffff}
+
+  /* 主/防 等 inline color 标签：覆盖 view 渲染的 style="color:#1a1a1a"，dark mode 用半透明白提亮 */
+  .backtest-record-zodiacs > span[style*="color"]{
+    color:rgba(235,235,245,0.78) !important;
+  }
+
+  /* 生肖文字：主推红色 + 命中蓝色 在暗底上提亮（iOS 暗色规范） */
+  .backtest-record-zodiacs{color:#FF6961}
+  .backtest-record-zodiac-hit{color:#5AC8FA}
+
+  /* 命中率颜色：暗模式下三档全部提亮 */
+  .backtest-rate-high{color:#30D158}
+  .backtest-rate-mid{color:#FFB340}
+  .backtest-rate-low{color:#FF6961}
+
+  /* 统计标签 + 分解项：次要文字用低透明白 */
+  .backtest-stat-label{color:rgba(235,235,245,0.6)}
+  .backtest-breakdown-item{color:rgba(235,235,245,0.6)}
+
+  /* 未命中分析块：暗模式下加深背景与边框 */
+  .backtest-miss-title{color:#FF6961}
+  .backtest-miss-analysis{background:rgba(255,69,58,0.12);border-color:rgba(255,69,58,0.32)}
+  .backtest-miss-row{color:rgba(235,235,245,0.65)}
+  .backtest-miss-row span:first-child{color:#ffffff}
+
+  /* 降权徽章：橙色提亮 + 背景加深 */
+  .backtest-black-info{color:#FFB340;background:rgba(255,179,64,0.2)}
+
+  /* 段落组 + 段落标题：暗底上加深背景、提亮分隔线 */
+  .backtest-section-group{background:rgba(255,255,255,0.06)}
+  .backtest-section-title{color:rgba(235,235,245,0.9);border-bottom-color:rgba(255,255,255,0.18)}
+
+  /* 合计高亮：暗底加深绿 */
+  .backtest-total-highlight{background:linear-gradient(135deg, rgba(52,199,89,0.2), rgba(48,209,88,0.14));border-color:rgba(52,199,89,0.4)}
+  .backtest-total-highlight .backtest-section-title{color:#5BD672}
+
+  /* 自适应提示 + 徽章：暗底加深 */
+  .backtest-adaptive-info{background:rgba(255,179,64,0.12);border-color:rgba(255,179,64,0.3);color:rgba(235,235,245,0.9)}
+  .adaptive-badge-small{color:#FFB340;background:rgba(255,179,64,0.22)}
+
+  /* ====================== 筛选方案模块 dark mode 适配 ====================== */
+  /* 方案容器：在暗底上微提亮底色，让卡片轮廓更清晰 */
+  .filter-item{background:rgba(255,255,255,0.05)}
+
+  /* 方案名：暗底用半透明白 */
+  .filter-item-name{color:rgba(235,235,245,0.9)}
+
+  /* 方案操作按钮组：原 background:var(--bg) 在暗底是 #000 过深，改用浅色背景 */
+  .filter-item-btns button{background:rgba(255,255,255,0.08);color:var(--fg-ios-blue)}
+  .filter-item-btns button:active{background:rgba(255,255,255,0.14)}
+  /* 删除按钮：暗底下红色调亮 + 背景加深 */
+  .filter-item-btns .del{background:rgba(255,69,58,0.18);color:#FF6961}
+
+  /* 展开按钮：暗底用半透明白文字 + 中性背景 */
+  .filter-expand{background:rgba(255,255,255,0.06);color:rgba(235,235,245,0.85)}
+  .filter-expand:active{background:rgba(255,255,255,0.12)}
+}
+
+/* ===============================================
+   v2.0.9 iOS 风格优化补丁（仅追加，不修改任何原有规则）
+   =============================================== */
+
+/* ========== 快捷导航 ========== */
+.quick-nav{
+  position:fixed;left:16px;right:16px;
+  bottom:calc(70px + var(--safe-bottom));
+  z-index:1000;
+  max-width:calc(100% - 32px);
+  background:var(--nav-glass-bg);
+  -webkit-backdrop-filter:blur(28px) saturate(200%);
+  backdrop-filter:blur(28px) saturate(200%);
+  border-radius:var(--radius-xl);
+  box-shadow:0 6px 28px var(--nav-glass-shadow),0 0 0 0.5px var(--nav-glass-border);
+  overflow:hidden;
+  transition:all var(--anim-normal) var(--ease-out);
+}
+.quick-nav.collapsed{height:0;width:0;padding:0;margin:0;opacity:0;overflow:hidden}
+.quick-nav.expanded{height:auto}
+.nav-tabs{
+  display:flex;gap:8px;padding:12px;
+  flex-wrap:wrap;
+  max-height:none;
+  justify-content:center;
+}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{
+  padding:10px 16px;
+  border-radius:var(--radius-md);
+  background:var(--nav-item-bg);
+  color:var(--nav-item-text);
+  font-size:13px;
+  font-weight:var(--fw-medium);
+  border:1px solid var(--nav-item-border);
+  cursor:pointer;
+  flex-shrink:0;
+  letter-spacing:var(--letter-tight);
+  /* v2.0.9：标签页微反馈 */
+  transition:all var(--anim-fast) var(--ease-out);
+  touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-tab:active{
+  background:var(--nav-item-active-bg);
+  color:var(--nav-item-active-text);
+  transform:scale(0.96);
+}
+.nav-tab.active{
+  background:var(--primary-bg);
+  color:#fff;
+  border-color:var(--primary-bg);
+  font-weight:var(--fw-bold);
+  box-shadow:0 2px 8px rgba(0,122,255,0.25);
+}
+.nav-tab[data-page="random"][data-tab-name="giong"].active{
+  background:#AF52DE;border-color:#AF52DE;
+  box-shadow:0 2px 8px rgba(175,82,222,0.25);
+}
+.nav-tab[data-page="analysis"][data-tab-name="zodiac"].active{
+  background:var(--green-btn-bg);border-color:var(--green-btn-bg);
+  box-shadow:0 2px 8px rgba(19,166,98,0.25);
+}
+
+/* ========== 返回顶部按钮 ========== */
+.back-top-btn{
+  position:fixed;right:16px;
+  bottom:calc(90px + var(--safe-bottom));
+  z-index:997;width:46px;height:46px;
+  border-radius:50%;
+  background:var(--primary-bg);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  color:#FFFFFF;border:none;font-size:18px;
+  cursor:pointer;
+  display:grid;place-items:center;
+  /* v2.0.9：阴影更精致 */
+  box-shadow:0 6px 20px rgba(0,122,255,0.35);
+  opacity:0;
+  transition:opacity var(--anim-normal) var(--ease-out),
+             transform var(--anim-fast) var(--ease-out),
+             box-shadow var(--anim-fast) var(--ease-out);
+  pointer-events:none;
+  touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  font-weight:var(--fw-bold);
+}
+.back-top-btn.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.back-top-btn:active{
+  opacity:0.7;
+  transform:scale(0.92);
+  box-shadow:0 3px 12px rgba(0,122,255,0.30);
+}
+
+/* ========== 增强深色模式适配 ========== */
+@media (prefers-color-scheme: dark) {
+  /* 生肖卡金/银/铜牌在深色下用变量（design-tokens.css 已定义 --grad-gold 等） */
+  .db-card-item.card-rank-1{background:var(--grad-gold)}
+  .db-card-item.card-rank-2{background:var(--grad-silver)}
+  .db-card-item.card-rank-3{background:var(--grad-bronze)}
+  .db-card-item.card-rank-other{background:var(--grad-other)}
+
+  .zodiac-static-card.card-rank-1{background:var(--grad-gold)}
+  .zodiac-static-card.card-rank-2{background:var(--grad-silver)}
+  .zodiac-static-card.card-rank-3{background:var(--grad-bronze)}
+  .zodiac-static-card.card-rank-other{background:var(--grad-other)}
+
+  /* 深色下金/银/铜牌文字色更柔和 */
+  .db-card-item.card-rank-1 .db-card-name{color:#FFD700}
+  .db-card-item.card-rank-2 .db-card-name{color:#E0E0E5}
+  .db-card-item.card-rank-3 .db-card-name{color:#FFD4A0}
+  .db-card-item.card-rank-other .db-card-name{color:var(--text)}
+
+  .zodiac-static-card.card-rank-1 .zodiac-static-name{color:#FFD700}
+  .zodiac-static-card.card-rank-2 .zodiac-static-name{color:#E0E0E5}
+  .zodiac-static-card.card-rank-3 .zodiac-static-name{color:#FFD4A0}
+  .zodiac-static-card.card-rank-other .zodiac-static-name{color:var(--text)}
+
+  /* 深色下返回顶部按钮 */
+  .back-top-btn{box-shadow:0 6px 20px rgba(10,132,255,0.40)}
+
+  /* 深色下快捷导航顶部阴影更明显 */
+  .quick-nav{box-shadow:0 6px 28px var(--nav-glass-shadow),0 0 0 0.5px var(--nav-glass-border)}
+
+  /* 深色下号码球渐变更深沉 */
+  .红色{background:radial-gradient(circle at 30% 30%, #FF7875, #B3000B)}
+  .蓝色{background:radial-gradient(circle at 30% 30%, #74C8FF, #075AAA)}
+  .绿色{background:radial-gradient(circle at 30% 30%, #85DE55, #2A7B14)}
+
+  /* 深色下生肖金/银/铜牌边框 */
+  .db-card-item{box-shadow:0 4px 14px rgba(0,0,0,0.4) !important}
+  .zodiac-static-card{box-shadow:0 4px 14px rgba(0,0,0,0.4) !important}
+
+  /* 深色下筛选方案选中标签更醒目 */
+  .zodiac-preview-tag.selected{
+    background:rgba(10,132,255,0.18);
+    color:var(--fg-ios-blue);
+    border-color:rgba(10,132,255,0.40);
+  }
+  .zodiac-preview-tag.locked{
+    background:rgba(255,69,58,0.18);
+    color:#FF6961;
+    border-color:rgba(255,69,58,0.40);
+  }
+
+  /* 深色下热门卡/分析卡背景更柔和 */
+  .hot-card{background:var(--card) !important;border-color:var(--border) !important}
+
+  /* 深色下未推荐生肖卡片 */
+  .unrec-card{background:var(--bg-secondary) !important;border-color:var(--border) !important}
+
+  /* 深色下回测模块 */
+  .backtest-summary,
+  .backtest-record-row{
+    background:var(--bg-secondary) !important;
+    border-color:var(--border);
+  }
+  .backtest-record-row.backtest-hit{
+    background:rgba(10,132,255,0.10) !important;
+  }
+  .backtest-record-row.backtest-miss{
+    background:rgba(255,69,58,0.10) !important;
+  }
+
+  /* 深色下 rank-box / 分析项 / 频率表头 */
+  .rank-box,
+  .analysis-item,
+  .freq-table th{
+    background:var(--bg-secondary) !important;
+  }
+
+  /* 深色下核心结论块 */
+  .core-conclusion{
+    background:rgba(255,69,58,0.08) !important;
+    border-color:rgba(255,69,58,0.20) !important;
+  }
+
+  /* 深色下筛选输入/选择器 */
+  .analysis-filter-select,
+  .analysis-filter-input{
+    background:var(--bg-secondary);
+    border-color:var(--border);
+    color:var(--text);
+  }
+
+  /* 深色下热门列表摘要 */
+  .hot-summary-row{
+    background:var(--bg-secondary) !important;
+  }
+
+  /* 深色下数据项 */
+  .data-item-z{background:var(--bg-secondary) !important}
+
+  /* 深色下频率表 */
+  .freq-table-wrap{
+    background:var(--bg-secondary);
+    border-color:var(--border);
+  }
+
+  /* 深色下 recent-follow / tail-follow 卡片：保留内容与统计单元的层级 */
+  .latest-follow-content,
+  .tail-follow-content{
+    background:var(--card) !important;
+    border-color:var(--border) !important;
+  }
+  .latest-follow-item,
+  .tail-follow-item{
+    background:var(--bg-secondary) !important;
+    border-color:var(--border) !important;
+  }
+  .follow-zodiac,
+  .tail-follow-target{
+    background:rgba(255,255,255,0.08);
+  }
+
+  /* 深色下大小/单双/五行/波色分析卡 */
+  .size-analysis-content,
+  .oddeven-analysis-content,
+  .wuxing-analysis-content,
+  .color-analysis-content{
+    background:var(--bg-secondary) !important;
+    border-color:var(--border) !important;
+  }
+
+  /* 深色下大小趋势/单双趋势/五行趋势/波色趋势 */
+  .size-trend-section,
+  .oddeven-trend-section,
+  .wuxing-trend-section,
+  .color-trend-section{
+    background:rgba(255,255,255,0.05) !important;
+    border-color:var(--border) !important;
+  }
+
+  /* 深色下号码球边框 */
+  .ball{box-shadow:inset 0 -2px 4px rgba(0,0,0,0.4), 0 3px 8px rgba(0,0,0,0.3)}
+}
+
+/* ========== 手动深色模式 ========== */
+[data-theme="dark"] {
+  /* 与 prefers-color-scheme 相同的覆盖（自动生效） */
+  .db-card-item.card-rank-1{background:var(--grad-gold)}
+  .db-card-item.card-rank-2{background:var(--grad-silver)}
+  .db-card-item.card-rank-3{background:var(--grad-bronze)}
+  .db-card-item.card-rank-other{background:var(--grad-other)}
+
+  .zodiac-static-card.card-rank-1{background:var(--grad-gold)}
+  .zodiac-static-card.card-rank-2{background:var(--grad-silver)}
+  .zodiac-static-card.card-rank-3{background:var(--grad-bronze)}
+  .zodiac-static-card.card-rank-other{background:var(--grad-other)}
+
+  .db-card-item.card-rank-1 .db-card-name{color:#FFD700}
+  .db-card-item.card-rank-2 .db-card-name{color:#E0E0E5}
+  .db-card-item.card-rank-3 .db-card-name{color:#FFD4A0}
+
+  .zodiac-static-card.card-rank-1 .zodiac-static-name{color:#FFD700}
+  .zodiac-static-card.card-rank-2 .zodiac-static-name{color:#E0E0E5}
+  .zodiac-static-card.card-rank-3 .zodiac-static-name{color:#FFD4A0}
+
+  .红色{background:radial-gradient(circle at 30% 30%, #FF7875, #B3000B)}
+  .蓝色{background:radial-gradient(circle at 30% 30%, #74C8FF, #075AAA)}
+  .绿色{background:radial-gradient(circle at 30% 30%, #85DE55, #2A7B14)}
+}
+
+/* ===============================================
+   v2.1.0 iOS 毛玻璃效果增强 —— Apple 设计原则 §12
+   仅追加，不修改任何原有规则
+   Apple 标准：大表面 blur 28~32px / 不透明度 65~70% / 顶部细分割线
+   =============================================== */
+
+/* ====== 快捷导航 · 中等表面毛玻璃 ====== */
+.quick-nav{
+  -webkit-backdrop-filter:blur(var(--nav-glass-blur)) saturate(var(--nav-glass-saturate));
+  backdrop-filter:blur(var(--nav-glass-blur)) saturate(var(--nav-glass-saturate));
+}
+
+/* ====== 低端设备降级 · 弱 blur 保性能 ====== */
+@media (max-width: 375px), (max-height: 667px) {
+  .quick-nav{
+    -webkit-backdrop-filter:blur(calc(var(--nav-glass-blur) * 0.4)) saturate(150%);
+    backdrop-filter:blur(calc(var(--nav-glass-blur) * 0.4)) saturate(150%);
+  }
+}
+
+/* ===============================================
+   v2.1.1 硬编码颜色替换 —— WCAG AA 对比度修复
+   仅追加，不修改任何原有规则
+   #13a662 白字 on 它 ≈ 3.24 ❌ → --green-btn-bg 4.9 ✅
+   #FF453A 深色下前景不够亮 → --fg-red 自动深浅分档
+   =============================================== */
+
+/* 绿色生肖 tab active —— background + border */
+.nav-tab[data-page="analysis"][data-tab-name="zodiac"].active{
+  background:var(--green-btn-bg);
+  border-color:var(--green-btn-bg);
+  box-shadow:0 2px 8px rgba(29,127,53,0.25);
+}
+
+/* backtest 未命中行红色边框 */
+.backtest-record-row.backtest-miss{
+  border-left-color:var(--fg-red);
+}
+
+/* ========== 2026-12-09：浅色模式文字对比度修复 ==========
+   系统深色 + 用户手动浅色时，@media (prefers-color-scheme: dark) 下的
+   白色文字规则仍会生效，导致白字落在浅色半透明卡片上看不清。
+   此处强制覆盖为深色文字，确保可读性。 */
+[data-theme="light"] .latest-follow-card,
+[data-theme="light"] .latest-follow-name,
+[data-theme="light"] .follow-zodiac,
+[data-theme="light"] .backtest-record-period,
+[data-theme="light"] .backtest-record-predict,
+[data-theme="light"] .backtest-record-result,
+[data-theme="light"] .backtest-records-inline .backtest-record-period,
+[data-theme="light"] .backtest-records-inline .backtest-record-predict,
+[data-theme="light"] .backtest-records-inline .backtest-record-result,
+[data-theme="light"] .backtest-records-inline .backtest-record-result b,
+[data-theme="light"] .backtest-record-zodiacs > span[style*="color"],
+[data-theme="light"] .backtest-miss-row span:first-child,
+[data-theme="light"] .filter-item-name,
+/* 弹窗标题（zodiac-stat-modal） */
+[data-theme="light"] #zodiac-stat-modal .zone-stat-section,
+[data-theme="light"] #zodiac-stat-modal .zone-stat-item-value,
+[data-theme="light"] #zodiac-stat-modal .zone-stat-period-title,
+[data-theme="light"] #zodiac-stat-modal .zone-stat-period-item,
+[data-theme="light"] #zodiac-stat-title,
+[data-theme="light"] #zodiac-stat-close,
+/* 其他深色模式文字 */
+[data-theme="light"] .backtest-stat-label,
+[data-theme="light"] .backtest-breakdown-item,
+[data-theme="light"] .backtest-miss-row,
+[data-theme="light"] .backtest-section-title,
+[data-theme="light"] .backtest-adaptive-info,
+[data-theme="light"] .filter-expand {
+  color: var(--text) !important;
+}
+
+[data-theme="light"] .follow-zodiac {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* 次要文字（#98989f / rgba(235,235,245,0.6) 等）在浅色下恢复为次级文字色 */
+[data-theme="light"] .latest-follow-subtitle,
+[data-theme="light"] #zodiac-stat-modal .zone-stat-title {
+  color: var(--sub-text) !important;
+}
+
+/* ========== 弹窗背景浅色覆盖 ==========
+   注：zodiac-stat 面板使用内联 var(--modal-bg)，此处若用 !important 覆盖会
+   使 token 失效，故改用同一 token 保证浅深模式观感一致。 */
+[data-theme="light"] .backtest-modal-content,
+[data-theme="light"] .backtest-modal-header {
+  background: var(--card) !important;
+}
+
+[data-theme="light"] #zodiac-stat-modal > div {
+  background: var(--modal-bg) !important;
+}
+
+/* 注：giongbeta / level-predict / unrec-source / zodiac-stat 四个弹窗
+   已改为直接使用设计变量（var(--card) / var(--text) / var(--sub-text) / var(--border)），
+   不再内联注入深色媒体查询样式，故此处无需再做浅色模式补丁覆盖。 */
+
+/* ========== card.css 深色媒体查询补全（浅色覆盖） ========== */
+
+/* zodiac-stat-modal 区块 */
+[data-theme="light"] #zodiac-stat-modal .zone-stat-item,
+[data-theme="light"] #zodiac-stat-modal .zone-stat-period {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* size-analysis 大小分析卡片 */
+[data-theme="light"] .size-analysis-content {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+[data-theme="light"] .size-seq-item.size-big {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.10);
+}
+
+[data-theme="light"] .size-seq-item.size-small {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.10);
+}
+
+[data-theme="light"] .size-stat-item {
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--border);
+}
+
+[data-theme="light"] .size-trend-section {
+  background: rgba(0, 0, 0, 0.02);
+  border-left-color: var(--primary);
+}
+
+/* latest-follow 跟随卡片 */
+[data-theme="light"] .latest-follow-content {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+[data-theme="light"] .latest-follow-item {
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--border);
+}
+
+/* oddeven-analysis 单双分析 */
+[data-theme="light"] .oddeven-analysis-content {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+/* impossible 不可能卡片 */
+[data-theme="light"] .impossible-card,
+[data-theme="light"] .impossible-entry {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+[data-theme="light"] .impossible-summary {
+  border-top-color: var(--border);
+}
+
+[data-theme="light"] .impossible-status-ok {
+  background: rgba(34, 197, 94, 0.12);
+  color: #15803d;
+}
+
+[data-theme="light"] .impossible-status-err,
+[data-theme="light"] .impossible-pill-err {
+  background: rgba(220, 38, 38, 0.10);
+  color: #b91c1c;
+}
+
+[data-theme="light"] .impossible-summary-acc-high {
+  color: #15803d;
+}
+
+[data-theme="light"] .impossible-summary-acc-mid {
+  color: #b45309;
+}
+
+[data-theme="light"] .impossible-summary-acc-low {
+  color: #b91c1c;
+}
+
+/* tail-follow 尾数跟随卡片 */
+[data-theme="light"] .tail-follow-content {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
